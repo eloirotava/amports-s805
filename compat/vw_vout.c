@@ -100,7 +100,7 @@ static void vw_modo_work(struct work_struct *w)
 	if (vw_nb) {
 		const vinfo_t *v = get_current_vinfo();
 
-		pr_info("amvdecw: modo de saida %ux%u@%u\n", v->width, v->height, hz);
+		pr_info("amvdecw: output mode %ux%u@%u\n", v->width, v->height, hz);
 		vw_nb->notifier_call(vw_nb, VOUT_EVENT_MODE_CHANGE, NULL);
 	}
 }
@@ -163,7 +163,7 @@ int vw_request_irq(unsigned int irq, irq_handler_t fn, unsigned long fl,
 		vw_vs_irq = irq;
 		hrtimer_setup(&vw_vs, vw_vs_tick, CLOCK_MONOTONIC, HRTIMER_MODE_REL_HARD);
 		hrtimer_start(&vw_vs, ns_to_ktime(NSEC_PER_SEC / hz), HRTIMER_MODE_REL_HARD);
-		pr_info("amvdecw: vsync por hrtimer a %u Hz, saida %ux%u\n", hz, vw_w, vw_h);
+		pr_info("amvdecw: vsync via hrtimer at %u Hz, output %ux%u\n", hz, vw_w, vw_h);
 		return 0;
 	}
 	return request_irq(irq, fn, fl, nome, dev);

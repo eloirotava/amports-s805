@@ -64,14 +64,14 @@ static void vw_clks_on(void)
 
 	a.np = of_find_compatible_node(NULL, NULL, "amlogic,meson8b-clkc");
 	if (!a.np) {
-		pr_warn("amvdecw: clkc nao achado\n");
+		pr_warn("amvdecw: clkc not found\n");
 		return;
 	}
 	for (i = 0; i < ARRAY_SIZE(vw_clk_ids); i++) {
 		a.args[0] = vw_clk_ids[i];
 		vw_clks[i] = of_clk_get_from_provider(&a);
 		if (IS_ERR(vw_clks[i]) || clk_prepare_enable(vw_clks[i])) {
-			pr_warn("amvdecw: clock %u indisponivel\n", vw_clk_ids[i]);
+			pr_warn("amvdecw: clock %u unavailable\n", vw_clk_ids[i]);
 			if (!IS_ERR(vw_clks[i]))
 				clk_put(vw_clks[i]);
 			vw_clks[i] = NULL;
@@ -124,20 +124,20 @@ static int __init amvdecw_init(void)
 	ret = of_overlay_fdt_apply(vw_dtbo_start, vw_dtbo_end - vw_dtbo_start,
 				   &vw_ovcs, NULL);
 	if (ret) {
-		pr_err("amvdecw: overlay falhou (%d)\n", ret);
+		pr_err("amvdecw: overlay failed (%d)\n", ret);
 		goto erro;
 	}
 	for (vw_nsubs = 0; vw_nsubs < ARRAY_SIZE(vw_subs); vw_nsubs++) {
 		ret = vw_subs[vw_nsubs].ini();
 		if (ret) {
-			pr_err("amvdecw: init %s falhou (%d)\n", vw_subs[vw_nsubs].nome, ret);
+			pr_err("amvdecw: init %s failed (%d)\n", vw_subs[vw_nsubs].nome, ret);
 			goto erro;
 		}
 	}
 	ret = 0;
 	if (ret)
 		goto erro;
-	pr_info("amvdecw: amports (LibreELEC 3.10) carregado\n");
+	pr_info("amvdecw: amports (LibreELEC 3.10) loaded\n");
 	return 0;
 erro:
 	vw_desfaz();
@@ -153,4 +153,4 @@ static void __exit amvdecw_exit(void)
 module_init(amvdecw_init);
 module_exit(amvdecw_exit);
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("amports (decoder de video Amlogic, LibreELEC 3.10) - wrap first");
+MODULE_DESCRIPTION("amports (Amlogic video decoder, LibreELEC 3.10) - wrap first");

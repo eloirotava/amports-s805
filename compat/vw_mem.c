@@ -35,8 +35,8 @@ static struct vw_blk vw_blks[4];
 static unsigned int mb_vdec, mb_stream;
 module_param(mb_vdec, uint, 0444);
 module_param(mb_stream, uint, 0444);
-MODULE_PARM_DESC(mb_vdec, "MB do bloco vdec (0 = DT, 64)");
-MODULE_PARM_DESC(mb_stream, "MB do bloco mesonstream (0 = DT, 32)");
+MODULE_PARM_DESC(mb_vdec, "vdec block size in MB (0 = DT, 64)");
+MODULE_PARM_DESC(mb_stream, "mesonstream block size in MB (0 = DT, 32)");
 static int vw_nblks;
 static DEFINE_MUTEX(vw_mem_lock);
 
@@ -85,13 +85,13 @@ int find_reserve_block_by_name(const char *nome)
 		goto fim;
 	b->virt = dma_alloc_coherent(b->dev, tam, &b->phys, GFP_KERNEL);
 	if (!b->virt) {
-		pr_err("amvdecw: CMA sem %u MB para %s (aumente cma=)\n", tam >> 20, nome);
+		pr_err("amvdecw: CMA lacks %u MB for %s (increase cma=)\n", tam >> 20, nome);
 		put_device(b->dev);
 		goto fim;
 	}
 	strscpy(b->nome, nome, sizeof(b->nome));
 	b->size = tam;
-	pr_info("amvdecw: bloco %s %pad +%zu MB\n", nome, &b->phys, b->size >> 20);
+	pr_info("amvdecw: block %s %pad +%zu MB\n", nome, &b->phys, b->size >> 20);
 	ret = vw_nblks++;
 fim:
 	mutex_unlock(&vw_mem_lock);

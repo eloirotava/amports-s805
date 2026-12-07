@@ -37,7 +37,7 @@ int vw_io_init(void)
 	for (i = 0; i < ARRAY_SIZE(vw_win); i++) {
 		vw_map[i] = ioremap(vw_win[i].phys, vw_win[i].size);
 		if (!vw_map[i]) {
-			pr_err("amvdecw: ioremap %pa falhou\n", &vw_win[i].phys);
+			pr_err("amvdecw: ioremap %pa failed\n", &vw_win[i].phys);
 			return -ENOMEM;
 		}
 	}

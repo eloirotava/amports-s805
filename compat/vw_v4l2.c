@@ -228,7 +228,7 @@ static void vw_cap_last(struct vw_ctx *c)
 	static const struct v4l2_event ev = { .type = V4L2_EVENT_EOS };
 	struct vb2_v4l2_buffer *dst = v4l2_m2m_dst_buf_remove(c->fh.m2m_ctx);
 
-	pr_info(VW_NOME ": LAST (%s)\n", dst ? "buffer" : "sem buffer, espera QBUF");
+	pr_info(VW_NOME ": LAST (%s)\n", dst ? "buffer" : "no buffer, waiting for QBUF");
 	if (!dst) {
 		c->fim = true;	/* o proximo QBUF de CAPTURE sai como LAST */
 		return;
@@ -265,7 +265,7 @@ static void vw_copia_fn(struct work_struct *w)
 			/* IDR do dreno: todos os quadros reais ja sairam */
 			vf_put(vf, VW_NOME);
 			if (c->drenando) {
-				pr_info(VW_NOME ": sentinela, fim do dreno\n");
+				pr_info(VW_NOME ": sentinel, end of drain\n");
 				vw_cap_last(c);
 			}
 			continue;
@@ -278,7 +278,7 @@ static void vw_copia_fn(struct work_struct *w)
 			v4l2_m2m_buf_done(dst, VB2_BUF_STATE_DONE);
 			vw_quadros++;
 			if (vw_dbg)
-				pr_info(VW_NOME ": quadro %lu pts_us64 %llu -> %lld us\n", vw_quadros, vf->pts_us64, div_s64((s64)dst->vb2_buf.timestamp, 1000));
+				pr_info(VW_NOME ": frame %lu pts_us64 %llu -> %lld us\n", vw_quadros, vf->pts_us64, div_s64((s64)dst->vb2_buf.timestamp, 1000));
 		} else {
 			v4l2_m2m_buf_done(dst, VB2_BUF_STATE_ERROR);
 		}
@@ -396,7 +396,7 @@ static void vw_alimenta_fn(struct work_struct *w)
 		}
 		vw_esparser_write_phys(c->vbuf, c->eos_phys, VW_EOS_TAM);
 		c->eos_enviado = true;
-		pr_info(VW_NOME ": EOS escrito\n");
+		pr_info(VW_NOME ": EOS written\n");
 		mod_delayed_work(c->wq, &c->dreno, msecs_to_jiffies(VW_DRENO_MS));
 	}
 }
@@ -481,7 +481,7 @@ static int vw_inicia(struct vw_ctx *c)
 	c->as = vw_abre("/dev/amstream_vbuf", O_RDWR);
 	if (IS_ERR(c->as)) {
 		r = PTR_ERR(c->as);
-		pr_err(VW_NOME ": abrir amstream_vbuf %d\n", r);
+		pr_err(VW_NOME ": open amstream_vbuf %d\n", r);
 		goto e_recv;
 	}
 	memset(&amstream_dec_info, 0, sizeof(amstream_dec_info));
@@ -498,7 +498,7 @@ static int vw_inicia(struct vw_ctx *c)
 	if (!r && (r = vw_as_ioctl(c, AMSTREAM_IOC_PORT_INIT, 0)))
 		pr_err(VW_NOME ": PORT_INIT %d\n", r);
 	if (r) {
-		pr_err(VW_NOME ": amstream ioctl falhou %d\n", r);
+		pr_err(VW_NOME ": amstream ioctl failed %d\n", r);
 		goto e_as;
 	}
 	c->vbuf = get_buf_by_type(BUF_TYPE_VIDEO);
@@ -507,7 +507,7 @@ static int vw_inicia(struct vw_ctx *c)
 	c->idr_len = 0;
 	c->idr_ok = false;
 	c->alim_off = 0;
-	pr_info(VW_NOME ": sessao %ux%u (bpl %u) %.4s, canvas %u/%u\n", c->w, c->h, c->bpl,
+	pr_info(VW_NOME ": session %ux%u (bpl %u) %.4s, canvas %u/%u\n", c->w, c->h, c->bpl,
 		(char *)&c->cap->fourcc, c->cy, c->cuv);
 	return 0;
 e_as:
@@ -542,7 +542,7 @@ static void vw_para(struct vw_ctx *c)
 	destroy_ge2d_work_queue(c->ge2d);
 	meson_canvas_free(c->d->canvas, c->cuv);
 	meson_canvas_free(c->d->canvas, c->cy);
-	pr_info(VW_NOME ": sessao encerrada, %lu quadros, ge2d max %lu us\n",
+	pr_info(VW_NOME ": session closed, %lu frames, ge2d max %lu us\n",
 		vw_quadros, vw_ge2d_us_max);
 }
 
@@ -829,7 +829,7 @@ static int vw_dec_cmd(struct file *f, void *p, struct v4l2_decoder_cmd *cmd)
 		return 0;
 	}
 	c->drenando = true;
-	pr_info(VW_NOME ": STOP (dreno)\n");
+	pr_info(VW_NOME ": STOP (drain)\n");
 	mod_delayed_work(c->wq, &c->alimenta, 0);
 	return 0;
 }
