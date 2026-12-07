@@ -1,0 +1,146 @@
+amlvideo: API do 7.2 (controles sairam do v4l2_ioctl_ops, o Kodi nao os usa; device_caps obrigatorio no video_device, mesmos do querycap; v4l2_fh obrigatorio)
+
+--- a/drivers/amlogic/video_dev/amlvideo.c	2026-12-06 22:36:49.106837537 -0300
++++ b/drivers/amlogic/video_dev/amlvideo.c	2026-12-06 22:36:49.126837537 -0300
+@@ -272,6 +272,7 @@
+ };
+ 
+ struct vivi_fh {
++    struct v4l2_fh v4l2fh; /* 7.2: todo driver usa v4l2_fh; primeiro campo, mesmo ponteiro */
+     struct vivi_dev *dev;
+ 
+     /* video capture */
+@@ -428,7 +429,7 @@
+  IOCTL vidioc handling
+  ------------------------------------------------------------------*/
+ static int vidioc_querycap(struct file *file, void *priv, struct v4l2_capability *cap) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+     struct vivi_dev *dev = fh->dev;
+ 
+     strcpy(cap->driver, "amlvideo");
+@@ -454,7 +455,7 @@
+ }
+ 
+ static int vidioc_g_fmt_vid_cap(struct file *file, void *priv, struct v4l2_format *f) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+     f->fmt.pix.width = fh->width;
+     f->fmt.pix.height = fh->height;
+     f->fmt.pix.field = fh->vb_vidq.field;
+@@ -466,7 +467,7 @@
+ }
+ 
+ static int vidioc_try_fmt_vid_cap(struct file *file, void *priv, struct v4l2_format *f) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+     int ret = 0;
+ 
+     fh->fmt = get_format(f);
+@@ -491,7 +492,7 @@
+ 
+ /*FIXME: This seems to be generic enough to be at videodev2 */
+ static int vidioc_s_fmt_vid_cap(struct file *file, void *priv, struct v4l2_format *f) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+     int ret = 0;
+ 
+     fh->fmt = get_format(f);
+@@ -516,13 +517,13 @@
+ }
+ 
+ static int vidioc_reqbufs(struct file *file, void *priv, struct v4l2_requestbuffers *p) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+ 
+     return (videobuf_reqbufs(&fh->vb_vidq, p));
+ }
+ 
+ static int vidioc_querybuf(struct file *file, void *priv, struct v4l2_buffer *p) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+ 
+     return (videobuf_querybuf(&fh->vb_vidq, p));
+ }
+@@ -771,14 +772,14 @@
+ #ifdef CONFIG_VIDEO_V4L1_COMPAT
+ static int vidiocgmbuf(struct file *file, void *priv, struct video_mbuf *mbuf)
+ {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+ 
+     return videobuf_cgmbuf(&fh->vb_vidq, mbuf, 8);
+ }
+ #endif
+ 
+ static int vidioc_streamon(struct file *file, void *priv, enum v4l2_buf_type i) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+     int ret;
+     if ((fh->type != V4L2_BUF_TYPE_VIDEO_CAPTURE) || (i != fh->type))
+         return -EINVAL;
+@@ -790,7 +791,7 @@
+ }
+ 
+ static int vidioc_streamoff(struct file *file, void *priv, enum v4l2_buf_type i) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+     int ret;
+     if ((fh->type != V4L2_BUF_TYPE_VIDEO_CAPTURE) || (i != fh->type))
+         return -EINVAL;
+@@ -819,7 +820,7 @@
+ }
+ 
+ static int vidioc_g_ctrl(struct file *file, void *priv, struct v4l2_control *ctrl) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+     struct vivi_dev *dev = fh->dev;
+     int i;
+ 
+@@ -833,7 +834,7 @@
+ }
+ 
+ static int vidioc_s_ctrl(struct file *file, void *priv, struct v4l2_control *ctrl) {
+-    struct vivi_fh *fh = priv;
++    struct vivi_fh *fh = file->private_data; /* 7.2: priv nao e mais o fh */
+ 
+     struct vivi_dev *dev = fh->dev;
+     int i;
+@@ -890,7 +891,8 @@
+     }
+     mutex_unlock(&dev->mutex);
+ 
+-    file->private_data = fh;
++    v4l2_fh_init(&fh->v4l2fh, video_devdata(file));
++    v4l2_fh_add(&fh->v4l2fh, file); /* private_data = &fh->v4l2fh == fh */
+     fh->dev = dev;
+ 
+     fh->type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+@@ -936,6 +938,8 @@
+     struct vivi_dev *dev = fh->dev;
+     videobuf_stop(&fh->vb_vidq);
+     videobuf_mmap_free(&fh->vb_vidq);
++    v4l2_fh_del(&fh->v4l2fh, file);
++    v4l2_fh_exit(&fh->v4l2fh);
+     kfree(fh);
+     index = 8;
+     startFlag = 0;
+@@ -980,9 +984,6 @@
+         .vidioc_qbuf = vidioc_qbuf,
+         .vidioc_dqbuf = vidioc_dqbuf,
+         .vidioc_s_std = vidioc_s_std,
+-        .vidioc_queryctrl = vidioc_queryctrl,
+-        .vidioc_g_ctrl = vidioc_g_ctrl,
+-        .vidioc_s_ctrl = vidioc_s_ctrl,
+         .vidioc_streamon = vidioc_streamon,
+         .vidioc_streamoff = vidioc_streamoff,
+ #ifdef CONFIG_VIDEO_V4L1_COMPAT
+@@ -990,7 +991,7 @@
+ #endif
+     };
+ 
+-static struct video_device amlvideo_template = { .name = "amlvideo", .fops = &amlvideo_fops, .ioctl_ops = &amlvideo_ioctl_ops, .release = video_device_release,
++static struct video_device amlvideo_template = { .name = "amlvideo", .device_caps = V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_STREAMING | V4L2_CAP_READWRITE, .fops = &amlvideo_fops, .ioctl_ops = &amlvideo_ioctl_ops, .release = video_device_release,
+ 
+ .tvnorms = V4L2_STD_525_60, /* .current_norm = V4L2_STD_NTSC_M , */ };
+ 

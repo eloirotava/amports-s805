@@ -1,0 +1,6 @@
+drivers/amlogic/video_dev/amlvideo.c
+drivers/amlogic/video_dev/trace/amlvideo.h
+drivers/media/v4l2-core/videobuf-core.c
+drivers/media/v4l2-core/videobuf-res.c
+include/media/videobuf-core.h
+include/media/videobuf-res.h

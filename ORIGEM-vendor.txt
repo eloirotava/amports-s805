@@ -1,0 +1,3 @@
+vendor/ = github.com/dtechsrv/linux-amlogic commit 1be06c23 (kernel 3.10 do LibreELEC-AML 9.2.8.21 para S805),
+arquivos listados em lista*.txt, baixados intocados (raw.githubusercontent.com).
+m8b/ucode e symlink para ../m8/ucode, como no original.

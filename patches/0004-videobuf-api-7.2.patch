@@ -1,0 +1,13 @@
+videobuf-res: vm_flags so muda por vm_flags_set; VM_RESERVED = VM_DONTDUMP (7.2)
+
+--- a/drivers/media/v4l2-core/videobuf-res.c	2026-12-06 22:23:50.510723838 -0300
++++ b/drivers/media/v4l2-core/videobuf-res.c	2026-12-06 22:23:50.520723838 -0300
+@@ -258,7 +258,7 @@
+ 	}
+ 
+ 	vma->vm_ops          = &videobuf_vm_ops;
+-	vma->vm_flags       |= (VM_DONTEXPAND| VM_IO | VM_RESERVED);
++	vm_flags_set(vma, VM_DONTEXPAND | VM_IO | VM_DONTDUMP);
+ 	vma->vm_private_data = map;
+ 
+ 	dprintk(1,"mmap %p: q=%p %08lx-%08lx (%lx) pgoff %08lx buf %d, vm flag 0x%lx\n",

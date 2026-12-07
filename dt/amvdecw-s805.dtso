@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Nos do 3.10 (le-hd18q.dts do LibreELEC) que o amports procura pelo nome:
+ * mesonstream (buffers de stream) e vdec (memoria do decoder). Os tamanhos
+ * sao os do LibreELEC; a memoria vem do CMA (compat/vw_mem.c).
+ */
+/dts-v1/;
+/plugin/;
+
+&{/} {
+	mesonstream {
+		compatible = "amlogic,mesonstream";
+		dev_name = "mesonstream.0";
+		status = "okay";
+		reserve-memory = <0x2000000>;
+	};
+	vdec {
+		compatible = "amlogic,vdec";
+		dev_name = "vdec.0";
+		status = "okay";
+		reserve-memory = <0x4000000>;
+		reserve-iomap = "true";
+	};
+};

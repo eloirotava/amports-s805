@@ -1,0 +1,30 @@
+--- a/drivers/amlogic/amports/vmpeg12.c
++++ b/drivers/amlogic/amports/vmpeg12.c
+@@ -878,7 +878,6 @@
+ 
+     stat |= STAT_VF_HOOK;
+ 
+-    recycle_timer.data = (ulong)&recycle_timer;
+     recycle_timer.function = vmpeg_put_timer_func;
+     recycle_timer.expires = jiffies + PUT_INTERVAL;
+ 
+--- a/drivers/amlogic/amports/vmpeg4.c
++++ b/drivers/amlogic/amports/vmpeg4.c
+@@ -891,7 +891,6 @@
+ 
+     stat |= STAT_VF_HOOK;
+ 
+-    recycle_timer.data = (ulong) & recycle_timer;
+     recycle_timer.function = vmpeg_put_timer_func;
+     recycle_timer.expires = jiffies + PUT_INTERVAL;
+ 
+--- a/drivers/amlogic/amports/vvc1.c
++++ b/drivers/amlogic/amports/vvc1.c
+@@ -905,7 +905,6 @@
+ 
+     stat |= STAT_VF_HOOK;
+ 
+-    recycle_timer.data = (ulong) & recycle_timer;
+     recycle_timer.function = vvc1_put_timer_func;
+     recycle_timer.expires = jiffies + PUT_INTERVAL;
+ 

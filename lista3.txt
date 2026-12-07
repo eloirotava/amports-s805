@@ -1,0 +1,2 @@
+include/linux/amlogic/tvin/tvin.h
+include/linux/amlogic/tvin/tvin_v4l2.h

@@ -1,0 +1,40 @@
+--- a/drivers/amlogic/amports/esparser.c
++++ b/drivers/amlogic/amports/esparser.c
+@@ -657,3 +657,26 @@
+ 
+     return;
+ }
++
++/*
++ * amvdecw: escrita por endereco fisico (buffers dma-contig do V4L2), com o
++ * mesmo lock do esparser_write. O PTS deve ser registrado antes (ele usa
++ * video_data_parsed como offset). Retorna bytes escritos ou erro; nao espera
++ * espaco no stbuf (o chamador confere stbuf_space).
++ */
++ssize_t vw_esparser_write_phys(struct stream_buf_s *stbuf, u32 phys, size_t count)
++{
++	size_t feito = 0;
++	ssize_t r = 0;
++
++	mutex_lock(&esparser_mutex);
++	while (feito < count) {
++		r = _esparser_write((const char __user *)(phys + feito),
++				    min_t(size_t, count - feito, FETCHBUF_SIZE), stbuf->type, 1);
++		if (r <= 0)
++			break;
++		feito += r;
++	}
++	mutex_unlock(&esparser_mutex);
++	return feito ? feito : r;
++}
+--- a/drivers/amlogic/amports/vh264.c
++++ b/drivers/amlogic/amports/vh264.c
+@@ -987,7 +987,7 @@
+     vframe_t *vf;
+     unsigned int cpu_cmd;
+     unsigned int pts,pts_lookup_save,pts_valid_save, pts_valid = 0;
+-    u64 pts_us64;
++    u64 pts_us64 = 0;
+     bool force_interlaced_frame = false;
+     unsigned int sei_itu35_flags;
+ 

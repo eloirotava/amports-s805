@@ -1,0 +1,31 @@
+--- a/drivers/amlogic/amports/amvdec.c
++++ b/drivers/amlogic/amports/amvdec.c
+@@ -888,7 +888,6 @@
+ 
+     init_timer(&amvdevtimer);
+ 
+-    amvdevtimer.data = (ulong) & amvdevtimer;
+     amvdevtimer.function = vdec_paused_check_timer;
+ #endif
+     return 0;
+--- a/drivers/amlogic/amports/vh264.c
++++ b/drivers/amlogic/amports/vh264.c
+@@ -1965,7 +1965,6 @@
+ 
+     stat |= STAT_VF_HOOK;
+ 
+-    recycle_timer.data = (ulong) & recycle_timer;
+     recycle_timer.function = vh264_put_timer_func;
+     recycle_timer.expires = jiffies + PUT_INTERVAL;
+ 
+--- a/drivers/amlogic/amports/video.c
++++ b/drivers/amlogic/amports/video.c
+@@ -5852,8 +5852,6 @@
+         .name = AMVIDEO_CLASS_NAME,
+         .class_attrs = amvideo_class_attrs,
+ #ifdef CONFIG_PM
+-        .suspend = amvideo_class_suspend,
+-        .resume = amvideo_class_resume,
+ #endif
+     };
+ 
