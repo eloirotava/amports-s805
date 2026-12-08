@@ -10,6 +10,7 @@
 #include <linux/of.h>
 #include <linux/clk.h>
 #include <linux/clk-provider.h>
+#include <linux/io.h>
 
 int vw_io_init(void);
 void vw_io_exit(void);
@@ -92,6 +93,30 @@ static void vw_clks_off(void)
 		}
 }
 
+/*
+ * Vendor gates with a reference count (GCLK_ref): 3.10 seeded the count from
+ * the hardware (power_gate_init/GATE_INIT), which does not run here. VPU_INTR
+ * (HHI_GCLK_MPEG2 bit 25) clocks the VIU vsync IRQ, which meson-drm needs:
+ * with the count at 0, CLK_GATE_OFF in amstream_release cleared the bit when
+ * a video ended and the DRM vblank stayed dead until reboot (clearing it
+ * while vblank is on wedges the IRQ; it is often 0 at boot, so seeding from
+ * the hardware is not enough). Turn it on and hold one reference forever.
+ */
+extern short GCLK_ref[];
+#define VW_HHI_GCLK_MPEG2	0xc1104148
+#define VW_GCLK_IDX_VPU_INTR	89
+
+static void vw_gates_init(void)
+{
+	void __iomem *p = ioremap(VW_HHI_GCLK_MPEG2, 4);
+
+	if (!p)
+		return;
+	writel(readl(p) | BIT(25), p);
+	GCLK_ref[VW_GCLK_IDX_VPU_INTR] = 1;
+	iounmap(p);
+}
+
 extern const char vw_dtbo_start[], vw_dtbo_end[];
 static int vw_ovcs = -1;
 
@@ -121,6 +146,7 @@ static int __init amvdecw_init(void)
 	if (ret)
 		goto erro;
 	vw_clks_on();
+	vw_gates_init();
 	ret = of_overlay_fdt_apply(vw_dtbo_start, vw_dtbo_end - vw_dtbo_start,
 				   &vw_ovcs, NULL);
 	if (ret) {
